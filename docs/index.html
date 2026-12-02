@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booth Glossary</title>
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glossary">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1b1c1f; --muted:#6b6e76; --faint:#9a9da5; --line:#e3e1dc;
+  --accent:#2f5bd3; --accent-ink:#ffffff; --hl:#ffe58a; --hl-ink:#1b1c1f; --chip:#eceae5; --focus:#f3efe2;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#14161a; --panel:#1c1f24; --ink:#eceef2; --muted:#a3a8b3; --faint:#6f7480; --line:#2b2f36;
+  --accent:#7aa2ff; --accent-ink:#0d1220; --hl:#5a4a12; --hl-ink:#fff3c4; --chip:#262a31; --focus:#232019;
+}}
+:root[data-theme="dark"]{
+  --bg:#14161a; --panel:#1c1f24; --ink:#eceef2; --muted:#a3a8b3; --faint:#6f7480; --line:#2b2f36;
+  --accent:#7aa2ff; --accent-ink:#0d1220; --hl:#5a4a12; --hl-ink:#fff3c4; --chip:#262a31; --focus:#232019;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:8px;align-items:center;max-width:900px;margin:0 auto}
+#q{flex:1;min-width:0;font-size:22px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);outline:none}
+#q:focus{border-color:var(--accent)}
+.iconbtn{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;height:52px;min-width:52px;padding:0 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.iconbtn:active{transform:scale(.97)}
+#pair{font-weight:650;letter-spacing:.02em}
+.meta{max-width:900px;margin:6px auto 0;display:flex;justify-content:space-between;color:var(--faint);font-size:13px;gap:8px}
+.meta .focus{color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:8px 16px 80px}
+.r{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.r.top{border-color:var(--accent)}
+.src{font-size:15px;color:var(--muted)}
+.src .l,.oth .l{display:inline-block;min-width:26px;font-size:11px;font-weight:700;color:var(--faint);letter-spacing:.04em}
+.dst{font-size:22px;font-weight:600;margin:2px 0}
+.dst.none{font-size:15px;font-weight:400;color:var(--faint);font-style:italic}
+.oth{font-size:14px;color:var(--muted);margin-top:4px;display:grid;gap:1px}
+.note{font-size:13px;color:var(--muted);margin-top:6px;border-left:3px solid var(--line);padding-left:8px;max-height:4.2em;overflow:hidden;cursor:pointer}
+.note.open{max-height:none}
+.gl{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.chip{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--muted)}
+.chip.f{background:var(--accent);color:var(--accent-ink)}
+.chip .c{opacity:.75}
+mark{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 1px}
+.empty{color:var(--faint);text-align:center;padding:40px 10px}
+.empty b{color:var(--muted)}
+/* settings */
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
+#sheet.on{display:block}
+.panel{position:absolute;right:0;top:0;bottom:0;width:min(520px,100%);background:var(--bg);overflow:auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+.panel h2{font-size:20px;margin:4px 0 14px;display:flex;justify-content:space-between;align-items:center}
+.panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:20px 0 8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select{padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);min-width:140px}
+label.t{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.gls{border:1px solid var(--line);border-radius:12px;background:var(--panel);max-height:46vh;overflow:auto}
+.gls label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.gls label:last-child{border-bottom:0}
+.gls .n{flex:1;min-width:0}
+.gls .s{font-size:12px;color:var(--faint)}
+#glf{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);margin-bottom:8px}
+.small{font-size:13px;color:var(--faint)}
+.btn{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+#lock.on{display:flex}
+#lock form{max-width:380px;width:100%;display:grid;gap:12px;text-align:center}
+#lock input{font-size:18px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel)}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;display:none;z-index:40;cursor:pointer}
+@media (max-width:560px){ #q{font-size:19px} .dst{font-size:20px} .iconbtn{height:48px;min-width:48px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Loading glossaries…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" disabled>
+    <button class="iconbtn" id="swap" title="Swap languages (Alt+S)" aria-label="Swap languages">⇄</button>
+    <button class="iconbtn" id="pair" title="Settings (Alt+,)">EN → IT</button>
+  </div>
+  <div class="meta"><span id="stat"></span><span class="focus" id="focusinfo"></span></div>
+</header>
+<main id="out"></main>
+
+<div id="sheet"><div class="panel" role="dialog" aria-label="Settings">
+  <h2>Settings <button class="btn" id="close">Done</button></h2>
+  <h3>Languages</h3>
+  <div class="row">
+    <div><div class="small">I hear (source)</div><select id="srcSel"></select></div>
+    <div style="padding-top:18px">→</div>
+    <div><div class="small">I say (destination)</div><select id="dstSel"></select></div>
+  </div>
+  <label class="t"><input type="checkbox" id="showOther"> Show other languages under the translation</label>
+  <label class="t"><input type="checkbox" id="bothWays"> Also match what I type in the destination language</label>
+  <h3>Conference focus</h3>
+  <div class="small" style="margin-bottom:8px">Glossaries ticked here are ranked first. Turn on “only these” to hide everything else.</div>
+  <label class="t"><input type="checkbox" id="onlyFocus"> Search only the ticked glossaries</label>
+  <input id="glf" type="search" placeholder="Filter glossaries…" autocomplete="off">
+  <div class="row" style="margin-bottom:8px"><button class="btn" id="clearFocus">Clear ticks</button></div>
+  <div class="gls" id="gls"></div>
+  <h3>Display</h3>
+  <div class="row"><select id="theme"><option value="">Theme: follow device</option><option value="dark">Theme: dark (booth)</option><option value="light">Theme: light</option></select></div>
+  <h3>Data</h3>
+  <div class="small" id="datainfo"></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="refresh">Check for updated glossaries</button><button class="btn" id="forget" style="display:none">Forget passphrase on this device</button></div>
+</div></div>
+
+<div id="lock"><form id="lockf">
+  <div style="font-size:22px;font-weight:650">Booth Glossary</div>
+  <div class="small">Enter your passphrase once on this device to unlock the glossaries.</div>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Passphrase">
+  <button class="btn p" type="submit">Unlock</button>
+  <div class="small" id="lockmsg"></div>
+</form></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('bg.'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('bg.'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('bg.'+k); }catch(e){} }
+};
+const S = Object.assign({src:'en', dst:'it', showOther:true, bothWays:true, focus:[], onlyFocus:false, theme:''}, LS.get('settings', {}));
+function save(){ LS.set('settings', S); }
+if (S.theme) document.documentElement.dataset.theme = S.theme;
+
+let DB = null, G = [], E = [], LANGS = {}, IDX = null;
+
+/* ---------- normalisation: lowercase, no accents, punctuation -> space ---------- */
+const MARKS = /[̀-ͯ]/g;
+const SPECIAL = {'ß':'ss','æ':'ae','œ':'oe','ø':'o','ł':'l','đ':'d','ı':'i','’':"'",'ё':'е'};
+function normChar(ch){
+  let c = ch.toLowerCase();
+  if (SPECIAL[c]) return SPECIAL[c];
+  c = c.normalize('NFD').replace(MARKS, '');
+  return /[\p{L}\p{N}]/u.test(c) ? c : ' ';
+}
+const normCache = new Map();
+function norm(s){
+  let out = '';
+  for (const ch of s) out += normChar(ch);
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/* ---------- index: per entry, per language, " normalised text " ---------- */
+function buildIndex(){
+  const t0 = performance.now();
+  IDX = E.map(e => {
+    const f = {};
+    for (const l in e.t) f[l] = ' ' + norm(e.t[l]) + ' ';
+    if (e.a) f._a = ' ' + norm(e.a) + ' ';
+    return { f, n: e.n ? ' ' + norm(e.n) + ' ' : '', len: Object.values(e.t).reduce((m, v) => Math.min(m, v.length), 999) };
+  });
+  return performance.now() - t0;
+}
+
+/* score one field against the query; 0 = no match */
+function fieldScore(f, qn, toks){
+  // f is " text "
+  if (f === ' ' + qn + ' ') return 100;                      // exact
+  // exact match of one of several variants separated by / ; ,
+  if (f.startsWith(' ' + qn + ' ')) return 85;               // starts with the whole query as words
+  if (f.startsWith(' ' + qn)) return 80;                     // prefix of the term
+  let all = true;
+  for (const t of toks){ if (f.indexOf(' ' + t) < 0){ all = false; break; } }
+  if (all) return toks.length > 1 || f.indexOf(' ' + qn) >= 0 ? 60 : 55;   // every word starts a word
+  if (qn.length >= 3){
+    for (const t of toks){ if (f.indexOf(t) < 0) return 0; }
+    return 30;                                               // inside a word
+  }
+  return 0;
+}
+
+let LAST = {qn: '', cand: null, key: ''};
+function search(q){
+  const qn = norm(q);
+  if (!qn){ LAST = {qn: '', cand: null, key: ''}; return []; }
+  const toks = qn.split(' ');
+  const focus = new Set(S.focus), only = S.onlyFocus && focus.size > 0;
+  const key = S.src + S.dst + S.bothWays + only + S.focus.join(',');
+  // while typing forward, only re-check the previous matches (a longer query can only match fewer entries)
+  const sub = LAST.cand && LAST.key === key && LAST.qn.length >= 3 && qn.startsWith(LAST.qn) ? LAST.cand : null;
+  const res = [];
+  const N = sub ? sub.length : IDX.length;
+  for (let ii = 0; ii < N; ii++){
+    const i = sub ? sub[ii] : ii;
+    const e = E[i];
+    if (only && !e.g.some(g => focus.has(g))) continue;
+    const x = IDX[i];
+    let best = 0, lang = null;
+    for (const l in x.f){
+      let s = fieldScore(x.f[l], qn, toks);
+      if (!s) continue;
+      if (l === S.src) s += 20;
+      else if (l === S.dst) { if (!S.bothWays) continue; s += 12; }
+      else if (l === '_a') s += 15;
+      if (s > best){ best = s; lang = l; }
+    }
+    if (!best && x.n && qn.length >= 3){
+      let ok = true;
+      for (const t of toks){ if (x.n.indexOf(' ' + t) < 0){ ok = false; break; } }
+      if (ok){ best = 8; lang = '_n'; }
+    }
+    if (!best) continue;
+    if (e.t[S.dst]) best += 6;                               // has the translation I need
+    if (focus.size && e.g.some(g => focus.has(g))) best += 25;
+    best -= Math.min(x.len, 120) / 60;                       // prefer short headwords
+    res.push([best, i, lang]);
+  }
+  res.sort((a, b) => b[0] - a[0]);
+  LAST = {qn, key, cand: res.map(r => r[1]).sort((a, b) => a - b)};
+  return res;
+}
+
+/* ---------- highlighting (accent-insensitive, maps back to original text) ---------- */
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function hl(text, toks){
+  if (!toks.length) return esc(text);
+  const chars = [...text], map = []; let n = '';
+  chars.forEach((ch, i) => { const c = normChar(ch); for (const _ of c) map.push(i); n += c; });
+  const on = new Array(chars.length).fill(false);
+  for (const t of toks){
+    let from = 0, k;
+    while ((k = n.indexOf(t, from)) >= 0){
+      const wordStart = k === 0 || n[k-1] === ' ';
+      if (wordStart || t.length >= 3){ for (let j = k; j < k + t.length; j++) on[map[j]] = true; }
+      from = k + 1;
+    }
+  }
+  let out = '', open = false;
+  chars.forEach((ch, i) => {
+    if (on[i] && !open){ out += '<mark>'; open = true; }
+    if (!on[i] && open){ out += '</mark>'; open = false; }
+    out += esc(ch);
+  });
+  return out + (open ? '</mark>' : '');
+}
+
+const LN = l => (l === '_a' ? 'ABR' : l.toUpperCase());
+function render(q){
+  const t0 = performance.now();
+  const r = search(q);
+  const t1 = performance.now();
+  const out = $('#out');
+  if (!q.trim()){ out.innerHTML = welcome(); $('#stat').textContent = E.length.toLocaleString() + ' terms · ' + G.length + ' glossaries'; return; }
+  if (!r.length){ out.innerHTML = '<div class="empty">No match for <b>' + esc(q) + '</b></div>'; $('#stat').textContent = '0 results · ' + (t1 - t0).toFixed(0) + ' ms'; return; }
+  const toks = norm(q).split(' ');
+  const focus = new Set(S.focus);
+  let html = '';
+  const shown = r.slice(0, 40);
+  shown.forEach(([score, i, lang], k) => {
+    const e = E[i];
+    const srcL = (lang && lang[0] !== '_') ? lang : (e.t[S.src] ? S.src : Object.keys(e.t)[0]);
+    const showDst = srcL === S.dst ? S.src : S.dst;          // typed in destination: show the source as "translation"
+    html += '<div class="r' + (k === 0 ? ' top' : '') + '">';
+    if (srcL) html += '<div class="src"><span class="l">' + LN(srcL) + '</span>' + hl(e.t[srcL], toks) + '</div>';
+    else if (e.a) html += '<div class="src"><span class="l">ABR</span>' + hl(e.a, toks) + '</div>';
+    if (e.t[showDst] && showDst !== srcL) html += '<div class="dst">' + hl(e.t[showDst], toks) + '</div>';
+    else if (Object.keys(e.t).length) html += '<div class="dst none">no ' + LN(showDst) + ' in this glossary</div>';
+    if (S.showOther){
+      const others = Object.keys(e.t).filter(l => l !== srcL && l !== showDst);
+      others.sort((a, b) => (LANG_ORDER[a] ?? 99) - (LANG_ORDER[b] ?? 99));
+      if (others.length) html += '<div class="oth">' + others.slice(0, 8).map(l => '<div><span class="l">' + LN(l) + '</span>' + hl(e.t[l], toks) + '</div>').join('') + (others.length > 8 ? '<div class="small">+' + (others.length - 8) + ' more languages</div>' : '') + '</div>';
+      if (e.a && srcL) html += '<div class="oth"><div><span class="l">ABR</span>' + hl(e.a, toks) + '</div></div>';
+    }
+    if (e.n) html += '<div class="note">' + hl(e.n, lang === '_n' ? toks : []) + '</div>';
+    html += '<div class="gl">' + e.g.map(g => '<span class="chip' + (focus.has(g) ? ' f' : '') + '">' + esc(G[g].name) + (e.c ? ' <span class="c">· ' + esc(e.c) + '</span>' : '') + '</span>').join('') + '</div>';
+    html += '</div>';
+  });
+  out.innerHTML = html;
+  const t2 = performance.now();
+  $('#stat').textContent = r.length.toLocaleString() + (r.length === 1 ? ' result' : ' results') + (r.length > 40 ? ' (top 40)' : '') + ' · ' + (t2 - t0).toFixed(0) + ' ms';
+}
+let LANG_ORDER = {};
+
+function welcome(){
+  return '<div class="empty">Type a word in any language.<br>Results appear as you type.<br><br><span class="small">Alt+S swaps languages · Esc clears · ⇄ for relay</span></div>';
+}
+
+/* ---------- UI wiring ---------- */
+function updatePair(){
+  $('#pair').textContent = LN(S.src) + ' → ' + LN(S.dst);
+  const f = S.focus.filter(g => G[g]);
+  $('#focusinfo').textContent = f.length ? (S.onlyFocus ? 'Only: ' : 'Focus: ') + f.map(g => G[g].name).join(', ') : '';
+}
+function fillSettings(){
+  const opts = Object.keys(LANGS).map(l => '<option value="' + l + '">' + LN(l) + ' · ' + esc(LANGS[l]) + ' (' + (DB.langCounts[l] || 0).toLocaleString() + ')</option>').join('');
+  $('#srcSel').innerHTML = opts; $('#dstSel').innerHTML = opts;
+  $('#srcSel').value = S.src; $('#dstSel').value = S.dst;
+  $('#showOther').checked = S.showOther; $('#bothWays').checked = S.bothWays; $('#onlyFocus').checked = S.onlyFocus;
+  $('#theme').value = S.theme;
+  drawGlossaries();
+  $('#datainfo').textContent = E.length.toLocaleString() + ' terms from ' + G.length + ' glossaries · built ' + (DB.built || '').replace('T', ' ');
+  $('#forget').style.display = LS.get('key', null) ? '' : 'none';
+}
+function drawGlossaries(){
+  const f = norm($('#glf').value || '');
+  const focus = new Set(S.focus);
+  const list = G.filter(g => !f || norm(g.name + ' ' + (g.folder || '')).includes(f))
+    .sort((a, b) => (focus.has(b.id) - focus.has(a.id)) || a.name.localeCompare(b.name));
+  $('#gls').innerHTML = list.map(g => '<label><input type="checkbox" data-g="' + g.id + '"' + (focus.has(g.id) ? ' checked' : '') + '><span class="n">' + esc(g.name) + '<div class="s">' + g.count.toLocaleString() + ' terms · ' + g.langs.slice(0, 8).map(LN).join(' ') + (g.folder ? ' · ' + esc(g.folder) : '') + '</div></span></label>').join('');
+}
+function openSettings(){ fillSettings(); $('#sheet').classList.add('on'); }
+function closeSettings(){ $('#sheet').classList.remove('on'); updatePair(); render($('#q').value); $('#q').focus(); }
+
+function wire(){
+  const q = $('#q');
+  q.addEventListener('input', () => render(q.value));
+  q.addEventListener('keydown', ev => { if (ev.key === 'Escape'){ q.value = ''; render(''); } });
+  document.addEventListener('keydown', ev => {
+    if (ev.altKey && (ev.key === 's' || ev.key === 'ß' || ev.code === 'KeyS')){ ev.preventDefault(); swap(); }
+    if (ev.altKey && (ev.key === ',' || ev.code === 'Comma')){ ev.preventDefault(); openSettings(); }
+    if (ev.key === 'Escape' && $('#sheet').classList.contains('on')) closeSettings();
+    if (ev.key === '/' && document.activeElement !== q && !$('#sheet').classList.contains('on')){ ev.preventDefault(); q.focus(); q.select(); }
+  });
+  $('#swap').onclick = swap;
+  $('#pair').onclick = openSettings;
+  $('#close').onclick = closeSettings;
+  $('#sheet').addEventListener('click', ev => { if (ev.target.id === 'sheet') closeSettings(); });
+  $('#srcSel').onchange = ev => { S.src = ev.target.value; save(); };
+  $('#dstSel').onchange = ev => { S.dst = ev.target.value; save(); };
+  $('#showOther').onchange = ev => { S.showOther = ev.target.checked; save(); };
+  $('#bothWays').onchange = ev => { S.bothWays = ev.target.checked; save(); };
+  $('#onlyFocus').onchange = ev => { S.onlyFocus = ev.target.checked; save(); };
+  $('#theme').onchange = ev => { S.theme = ev.target.value; save(); if (S.theme) document.documentElement.dataset.theme = S.theme; else delete document.documentElement.dataset.theme; };
+  $('#glf').oninput = drawGlossaries;
+  $('#gls').addEventListener('change', ev => {
+    const g = +ev.target.dataset.g; const s = new Set(S.focus);
+    ev.target.checked ? s.add(g) : s.delete(g); S.focus = [...s]; save();
+  });
+  $('#clearFocus').onclick = () => { S.focus = []; save(); drawGlossaries(); };
+  $('#refresh').onclick = () => checkUpdate(true);
+  $('#forget').onclick = () => { LS.del('key'); toast('Passphrase forgotten on this device'); $('#forget').style.display = 'none'; };
+  $('#out').addEventListener('click', ev => { const n = ev.target.closest('.note'); if (n) n.classList.toggle('open'); });
+}
+function swap(){ [S.src, S.dst] = [S.dst, S.src]; save(); updatePair(); render($('#q').value); $('#q').focus(); }
+let toastT;
+function toast(msg, onclick){ const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; t.onclick = onclick || (() => t.style.display = 'none'); clearTimeout(toastT); if (!onclick) toastT = setTimeout(() => t.style.display = 'none', 3500); }
+
+/* ---------- data loading (plain JSON or passphrase-encrypted) ---------- */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function gunzip(buf){
+  const ds = new DecompressionStream('gzip');
+  return await new Response(new Blob([buf]).stream().pipeThrough(ds)).text();
+}
+async function keyFromPass(pw, enc){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt:b64(enc.salt), iterations:enc.iter}, base, {name:'AES-GCM', length:256}, true, ['decrypt']);
+}
+async function decrypt(enc, key){
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(enc.iv)}, key, b64(enc.data));
+  return enc.gz ? gunzip(pt) : new TextDecoder().decode(pt);
+}
+async function fetchData(opts){
+  let r = await fetch('data/glossary.enc', opts).catch(() => null);
+  if (r && r.ok) return {enc: await r.json()};
+  r = await fetch('data/glossary.json', opts);
+  if (!r.ok) throw new Error('No glossary data found');
+  return {text: await r.text()};
+}
+async function unlock(enc){
+  if (!window.crypto || !crypto.subtle) throw new Error('This page must be opened over https (or installed from its web address) to unlock the glossaries.');
+  const saved = LS.get('key', null);
+  if (saved && saved.salt === enc.salt){
+    try{
+      const key = await crypto.subtle.importKey('raw', b64(saved.k), 'AES-GCM', true, ['decrypt']);
+      return await decrypt(enc, key);
+    }catch(e){ LS.del('key'); }
+  }
+  return new Promise(resolve => {
+    $('#lock').classList.add('on'); $('#pw').focus();
+    $('#lockf').onsubmit = async ev => {
+      ev.preventDefault(); $('#lockmsg').textContent = 'Unlocking…';
+      try{
+        const key = await keyFromPass($('#pw').value, enc);
+        const text = await decrypt(enc, key);
+        const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+        LS.set('key', {salt: enc.salt, k: btoa(String.fromCharCode(...raw))});
+        $('#lock').classList.remove('on'); resolve(text);
+      }catch(e){ $('#lockmsg').textContent = 'Wrong passphrase, try again.'; }
+    };
+  });
+}
+async function load(text){
+  DB = JSON.parse(text);
+  G = DB.glossaries; E = DB.entries; LANGS = DB.langs;
+  LANG_ORDER = {}; Object.keys(LANGS).forEach((l, i) => LANG_ORDER[l] = i);
+  ['it','fr','en','es','de','pt'].forEach((l, i) => { if (l in LANG_ORDER) LANG_ORDER[l] = -10 + i; });
+  if (!(S.src in LANGS)) S.src = 'en';
+  if (!(S.dst in LANGS)) S.dst = 'it';
+  const ms = buildIndex();
+  console.log('index built in', ms.toFixed(0), 'ms');
+}
+async function start(){
+  wire();
+  try{
+    const d = await fetchData();
+    const text = d.enc ? await unlock(d.enc) : d.text;
+    await load(text);
+  }catch(e){
+    $('#out').innerHTML = '<div class="empty">Could not load the glossaries.<br><span class="small">' + esc(String(e.message || e)) + '</span></div>'; return;
+  }
+  const q = $('#q'); q.disabled = false; q.placeholder = 'Search ' + E.length.toLocaleString() + ' terms…'; q.focus();
+  updatePair(); render(q.value);
+  checkUpdate(false);
+}
+/* ask the service worker / network whether the data changed */
+async function checkUpdate(manual){
+  if (!navigator.onLine){ if (manual) toast('Offline: using the glossaries saved on this device'); return; }
+  try{
+    const d = await fetchData({cache: 'no-store'});
+    const built = d.enc ? d.enc.built : JSON.parse(d.text).built;
+    const mine = DB && DB.built;
+    if (built && mine && built !== mine){
+      toast('Updated glossaries available. Tap to load.', () => location.reload());
+    } else if (manual) toast('Glossaries are up to date');
+  }catch(e){ if (manual) toast('Could not check for updates'); }
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+start();
+</script>
+</body>
+</html>
