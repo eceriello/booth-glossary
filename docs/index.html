@@ -111,13 +111,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
   <div class="row"><select id="theme"><option value="">Theme: follow device</option><option value="dark">Theme: dark (booth)</option><option value="light">Theme: light</option></select></div>
   <h3>Data</h3>
   <div class="small" id="datainfo"></div>
-  <div class="row" style="margin-top:8px"><button class="btn" id="refresh">Check for updated glossaries</button><button class="btn" id="forget" style="display:none">Forget passphrase on this device</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="refresh">Check for updated glossaries</button><button class="btn" id="forget" style="display:none">Forget this device (ask for passphrase again)</button></div>
 </div></div>
 
 <div id="lock"><form id="lockf">
   <div style="font-size:22px;font-weight:650">Booth Glossary</div>
   <div class="small">Enter your passphrase once on this device to unlock the glossaries.</div>
   <input id="pw" type="password" autocomplete="current-password" placeholder="Passphrase">
+  <label class="t" style="justify-content:center"><input type="checkbox" id="remember" checked> Remember on this device (no passphrase next time)</label>
   <button class="btn p" type="submit">Unlock</button>
   <div class="small" id="lockmsg"></div>
 </form></div>
@@ -341,7 +342,7 @@ function wire(){
   });
   $('#clearFocus').onclick = () => { S.focus = []; save(); drawGlossaries(); };
   $('#refresh').onclick = () => checkUpdate(true);
-  $('#forget').onclick = () => { LS.del('key'); toast('Passphrase forgotten on this device'); $('#forget').style.display = 'none'; };
+  $('#forget').onclick = () => { LS.del('key'); toast('This device will ask for the passphrase next time'); $('#forget').style.display = 'none'; };
   $('#out').addEventListener('click', ev => { const n = ev.target.closest('.note'); if (n) n.classList.toggle('open'); });
 }
 function swap(){ [S.src, S.dst] = [S.dst, S.src]; save(); updatePair(); render($('#q').value); $('#q').focus(); }
@@ -386,7 +387,10 @@ async function unlock(enc){
         const key = await keyFromPass($('#pw').value, enc);
         const text = await decrypt(enc, key);
         const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
-        LS.set('key', {salt: enc.salt, k: btoa(String.fromCharCode(...raw))});
+        if ($('#remember').checked){
+          LS.set('key', {salt: enc.salt, k: btoa(String.fromCharCode(...raw))});
+          try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+        }
         $('#lock').classList.remove('on'); resolve(text);
       }catch(e){ $('#lockmsg').textContent = 'Wrong passphrase, try again.'; }
     };

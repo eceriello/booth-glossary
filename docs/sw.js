@@ -1,5 +1,5 @@
 // Offline cache: app + glossary data are served from the device; updates are fetched in the background.
-const VERSION = 'bg-v1';
+const VERSION = 'bg-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 const DATA = ['data/glossary.enc', 'data/glossary.json'];
 self.addEventListener('install', ev => {
